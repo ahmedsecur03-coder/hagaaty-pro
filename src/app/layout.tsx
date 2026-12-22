@@ -63,19 +63,19 @@ export const metadata: Metadata = {
       'مركزك المتكامل لخدمات السوشيال ميديا SMM وحسابات الإعلانات الأجنسي الموثقة من Hagaaty.pro.',
     images: [
       {
-        url: '/icons/icon-512x512.png',
-        width: 512,
-        height: 512,
-        alt: 'Hagaaty SMM Logo',
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Hagaaty SMM — سيرفر خدمات سوشيال ميديا وحسابات إعلانية أجنسي',
       },
     ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Hagaaty SMM | سيرفر خدمات سوشيال ميديا — حاجاتي',
     description:
       'خدمات SMM سريعة ومضمونة لجميع المنصات + حسابات إعلانية أجنسي من Hagaaty.pro.',
-    images: ['/icons/icon-512x512.png'],
+    images: ['/og-image.png'],
   },
 };
 

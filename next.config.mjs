@@ -2,13 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   eslint: {
-    ignoreDuringBuilds: true,
-  },
-  env: {
-    NEXT_PUBLIC_GEMINI_API_KEY_CONFIGURED: process.env.GEMINI_API_KEY ? 'true' : 'false',
+    ignoreDuringBuilds: false,
   },
   async redirects() {
     return [

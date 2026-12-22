@@ -32,8 +32,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
-import { diagnoseIssue } from '@/ai/flows/diagnose-issue-flow';
-
 const statusVariant = {
   'مفتوحة': 'secondary',
   'مغلقة': 'destructive',
@@ -83,18 +81,7 @@ function NewTicketDialog({ userId, onTicketCreated }: { userId: string, onTicket
     let diagnosisMessage: string | null = null;
     
     if (image) {
-      imageUrl = imagePreview!; // We already have the data URI in the preview state
-      try {
-        const diagnosisResult = await diagnoseIssue({
-          description: message,
-          photoDataUri: imageUrl,
-        });
-        diagnosisMessage = `تشخيص مبدئي بواسطة الذكاء الاصطناعي:\n\nالمشكلة المحتملة: ${diagnosisResult.issue}\n\nاقتراح للحل: ${diagnosisResult.suggestion}`;
-      } catch (aiError) {
-        console.error("AI Diagnosis Error:", aiError);
-        // Don't block ticket creation if AI fails
-        diagnosisMessage = "فشل التشخيص التلقائي. سيقوم أحد أعضاء فريق الدعم بمراجعة المشكلة قريبًا.";
-      }
+      imageUrl = imagePreview!;
     }
 
     const initialMessage = {
@@ -202,7 +189,7 @@ function NewTicketDialog({ userId, onTicketCreated }: { userId: string, onTicket
 
             {imagePreview && (
                 <div className="relative col-span-4 w-full">
-                    <img src={imagePreview} alt="معاينة الصورة" className="rounded-md max-h-60 w-full object-contain" />
+                    <img loading="lazy" decoding="async" src={imagePreview} alt="معاينة الصورة" className="rounded-md max-h-60 w-full object-contain" />
                     <Button
                     type="button"
                     variant="destructive"

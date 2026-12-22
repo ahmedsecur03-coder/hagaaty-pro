@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'شروط الخدمة',
+  description: 'شروط وأحكام استخدام منصة حاجاتي Hagaaty SMM وخدماتها الرقمية.',
+  alternates: { canonical: '/terms-of-service' },
+};
+
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import PublicLayout from "../public-layout";
@@ -11,7 +19,7 @@ export default function TermsOfServicePage() {
                         <CardTitle className="font-headline text-3xl">شروط وأحكام الخدمة</CardTitle>
                         <CardDescription>آخر تحديث: 25 يوليو 2024</CardDescription>
                     </CardHeader>
-                    <CardContent className="prose prose-invert prose-p:text-muted-foreground max-w-none">
+                    <CardContent className="prose prose-slate prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-a:text-primary max-w-none">
                         <h2>1. مقدمة</h2>
                         <p>
                             مرحبًا بك في منصة حاجاتي ("المنصة"). باستخدامك للمنصة، فإنك توافق على الالتزام بهذه الشروط والأحكام ("الشروط"). إذا كنت لا توافق على هذه الشروط، يرجى عدم استخدام المنصة.

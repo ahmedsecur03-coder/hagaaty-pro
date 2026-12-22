@@ -158,7 +158,7 @@ export default function ServicesPage() {
         }
         return (
             <PaginationItem key={page}>
-                <PaginationLink href="#" isActive={currentPage === page} onClick={(e) => { e.preventDefault(); handlePageChange(page); }}>{page}</PaginationLink>
+                <PaginationLink href="/dashboard" isActive={currentPage === page} onClick={(e) => { e.preventDefault(); handlePageChange(page); }}>{page}</PaginationLink>
             </PaginationItem>
         );
     });
@@ -310,11 +310,11 @@ export default function ServicesPage() {
                 <Pagination>
                   <PaginationContent>
                     <PaginationItem>
-                      <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage - 1); }} disabled={currentPage === 1}/>
+                      <PaginationPrevious href="/dashboard" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage - 1); }} disabled={currentPage === 1}/>
                     </PaginationItem>
                     {renderPaginationItems()}
                     <PaginationItem>
-                      <PaginationNext href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage + 1); }} disabled={currentPage === totalPages} />
+                      <PaginationNext href="/dashboard" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage + 1); }} disabled={currentPage === totalPages} />
                     </PaginationItem>
                   </PaginationContent>
                 </Pagination>

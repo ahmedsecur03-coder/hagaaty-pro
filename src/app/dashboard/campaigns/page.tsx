@@ -21,10 +21,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { PLATFORM_ICONS } from '@/lib/icon-data';
 import { getUpdatedCampaign } from '@/lib/campaign-simulator';
 import React from 'react';
-import { generateCampaignSuggestion } from '@/ai/flows/campaign-suggestion-flow';
-import type { CampaignSuggestionOutput } from '@/ai/flows/campaign-suggestion-flow';
-
-
 type Platform = Campaign['platform'];
 type Goal = Campaign['goal'];
 
@@ -130,7 +126,7 @@ function CampaignDetailsDialog({ campaign: initialCampaign }: { campaign: Campai
     );
 }
 
-function NewCampaignDialog({ userData, user, onCampaignCreated, children, open, onOpenChange, initialData }: { userData: UserType, user: any, onCampaignCreated: () => void, children?: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void, initialData?: Partial<CampaignSuggestionOutput> }) {
+function NewCampaignDialog({ userData, user, onCampaignCreated, children, open, onOpenChange, initialData }: { userData: UserType, user: any, onCampaignCreated: () => void, children?: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void, initialData?: Partial<any> }) {
     const firestore = useFirestore();
     const { toast } = useToast();
     
@@ -284,60 +280,6 @@ function NewCampaignDialog({ userData, user, onCampaignCreated, children, open, 
     )
 }
 
-function GenerateCampaignDialog({ onGenerated, services }: { onGenerated: (data: CampaignSuggestionOutput) => void; services: Service[] }) {
-    const { toast } = useToast();
-    const [open, setOpen] = useState(false);
-    const [idea, setIdea] = useState('');
-    const [isGenerating, setIsGenerating] = useState(false);
-
-    const handleGenerate = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsGenerating(true);
-        try {
-            const result = await generateCampaignSuggestion({
-                idea,
-                services: services.map(s => ({ id: s.id, platform: s.platform, category: s.category })),
-            });
-            onGenerated(result);
-            setOpen(false);
-            setIdea('');
-        } catch (error) {
-            console.error("AI Suggestion Error:", error);
-            toast({ variant: 'destructive', title: 'فشل الاقتراح', description: 'حدث خطأ أثناء توليد الاقتراح بالذكاء الاصطناعي.' });
-        } finally {
-            setIsGenerating(false);
-        }
-    };
-
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="outline" className="w-full text-lg py-6 border-primary text-primary hover:bg-primary/10 hover:text-primary">
-                    <Sparkles className="ml-2 h-5 w-5" />
-                    إنشاء حملة بالمساعد الذكي
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="font-headline">مساعد الحملات الذكي</DialogTitle>
-                    <DialogDescription>فقط صف فكرتك الإعلانية، وسيقوم المساعد باقتراح باقي التفاصيل.</DialogDescription>
-                </DialogHeader>
-                 <form onSubmit={handleGenerate} className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="idea">فكرتك الإعلانية</Label>
-                        <Textarea id="idea" value={idea} onChange={(e) => setIdea(e.target.value)} required placeholder="مثال: أريد الترويج لمتجري الجديد لأحذية الرياضة في القاهرة."/>
-                    </div>
-                    <DialogFooter>
-                        <Button type="submit" disabled={isGenerating}>
-                            {isGenerating ? <Loader2 className="animate-spin" /> : "اقتراح تفاصيل الحملة"}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
 function CampaignsSkeleton() {
     return (
         <div className="space-y-6 pb-8">
@@ -345,7 +287,7 @@ function CampaignsSkeleton() {
                 <Skeleton className="h-8 w-1/3" />
                 <Skeleton className="h-5 w-2/3 mt-2" />
             </div>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <div className="grid grid-cols-1 gap-4">
                 <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-16 w-full" />
             </div>
@@ -421,7 +363,7 @@ export default function CampaignsPage() {
     const { user: authUser, isUserLoading } = useUser();
     const firestore = useFirestore();
     const [isNewCampaignOpen, setIsNewCampaignOpen] = useState(false);
-    const [initialCampaignData, setInitialCampaignData] = useState<Partial<CampaignSuggestionOutput> | undefined>(undefined);
+    const [initialCampaignData, setInitialCampaignData] = useState<Partial<any> | undefined>(undefined);
 
 
     const campaignsQuery = useMemo(
@@ -440,12 +382,6 @@ export default function CampaignsPage() {
     const { data: allServices, isLoading: servicesLoading } = useCollection<Service>(servicesQuery);
 
     const isLoading = isUserLoading || campaignsLoading || userLoading || servicesLoading;
-
-    const handleAiGenerated = (data: CampaignSuggestionOutput) => {
-        setInitialCampaignData(data);
-        setIsNewCampaignOpen(true);
-    };
-
     if (isLoading || !userData || !authUser || !allServices) {
         return <CampaignsSkeleton />;
     }
@@ -459,13 +395,12 @@ export default function CampaignsPage() {
             </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Button className="w-full text-lg py-6" onClick={() => { setInitialCampaignData(undefined); setIsNewCampaignOpen(true); }}>
+        <div className="grid grid-cols-1 gap-4">
+            <Button type="button" className="w-full text-lg py-6" onClick={() => { setInitialCampaignData(undefined); setIsNewCampaignOpen(true); }}>
                 <PlusCircle className="ml-2 h-5 w-5" />
                 إنشاء حملة إعلانية يدوياً
             </Button>
-             <GenerateCampaignDialog onGenerated={handleAiGenerated} services={allServices} />
-        </div>
+</div>
 
         <NewCampaignDialog 
             userData={userData} 
@@ -505,7 +440,7 @@ export default function CampaignsPage() {
                         <p className="mt-2 text-sm text-muted-foreground">
                             ليس لديك أي حملات إعلانية حتى الآن. أنشئ حملة جديدة لتبدأ.
                         </p>
-                         <Button className="mt-4" onClick={() => setIsNewCampaignOpen(true)}>
+                         <Button type="button" className="mt-4" onClick={() => setIsNewCampaignOpen(true)}>
                             <PlusCircle className="ml-2 h-4 w-4" />
                             إنشاء حملة جديدة
                         </Button>

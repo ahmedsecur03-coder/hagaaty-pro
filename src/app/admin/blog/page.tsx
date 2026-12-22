@@ -19,61 +19,6 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { Dialog, DialogTrigger, DialogDescription, DialogContent, DialogHeader, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { generateBlogPost, BlogPostInputSchema } from '@/ai/flows/blog-post-flow';
-import { isAiConfigured } from '@/ai/client';
-
-function GeneratePostDialog({ onGenerated }: { onGenerated: (post: Partial<BlogPost>) => void }) {
-    const { toast } = useToast();
-    const [open, setOpen] = useState(false);
-    const [topic, setTopic] = useState('');
-    const [isGenerating, setIsGenerating] = useState(false);
-
-    const handleGenerate = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsGenerating(true);
-        try {
-            const result = await generateBlogPost({ topic });
-            onGenerated(result);
-            setOpen(false);
-            setTopic('');
-        } catch (error) {
-            console.error("AI Generation Error:", error);
-            toast({ variant: 'destructive', title: 'فشل التوليد', description: 'حدث خطأ أثناء توليد المقال باستخدام الذكاء الاصطناعي.' });
-        } finally {
-            setIsGenerating(false);
-        }
-    };
-
-    if (!isAiConfigured()) {
-        return null;
-    }
-
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="outline"><Sparkles className="ml-2 h-4 w-4" />إنشاء باستخدام AI</Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>توليد مقال بالذكاء الاصطناعي</DialogTitle>
-                    <DialogDescription>أدخل موضوع المقال الذي تريد كتابته.</DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleGenerate} className="space-y-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="topic">موضوع المقال</Label>
-                        <Input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} required placeholder="مثال: أهمية التسويق عبر تيك توك"/>
-                    </div>
-                    <DialogFooter>
-                        <Button type="submit" disabled={isGenerating}>
-                            {isGenerating ? <Loader2 className="animate-spin" /> : 'توليد المقال'}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
 export default function AdminBlogPage() {
     const firestore = useFirestore();
     const { user } = useUser();
@@ -144,7 +89,7 @@ export default function AdminBlogPage() {
                         <div className="flex flex-col items-center justify-center py-10 text-center">
                             <BookOpen className="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 className="mt-4 font-headline text-2xl">لا توجد منشورات بعد</h3>
-                            <p className="mt-2 text-sm text-muted-foreground">ابدأ بكتابة أول منشور أو استخدم الذكاء الاصطناعي لإنشاء واحد.</p>
+                            <p className="mt-2 text-sm text-muted-foreground">ابدأ بكتابة أول منشور الآن.</p>
                         </div>
                     </TableCell>
                 </TableRow>
@@ -156,7 +101,7 @@ export default function AdminBlogPage() {
                 <TableCell>{new Date(post.publishDate).toLocaleDateString('ar-EG')}</TableCell>
                 <TableCell className="font-mono text-xs">{post.authorId}</TableCell>
                 <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => handleOpenPostDialog(post)}>
+                    <Button type="button" variant="ghost" size="icon" onClick={() => handleOpenPostDialog(post)}>
                         <Pencil className="h-4 w-4" />
                     </Button>
                     <AlertDialog>
@@ -188,7 +133,7 @@ export default function AdminBlogPage() {
                 </div>
                  <div className="flex gap-2">
                      <GeneratePostDialog onGenerated={(post) => handleOpenPostDialog(post)} />
-                    <Button onClick={() => handleOpenPostDialog()}><PlusCircle className="ml-2 h-4 w-4" />إضافة منشور جديد</Button>
+                    <Button type="button" onClick={() => handleOpenPostDialog()}><PlusCircle className="ml-2 h-4 w-4" />إضافة منشور جديد</Button>
                 </div>
             </div>
             <Card>

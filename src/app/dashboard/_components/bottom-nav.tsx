@@ -1,50 +1,55 @@
 'use client';
 
-import { dashboardNavItems } from '@/lib/placeholder-data';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { LayoutDashboard, Package, ShoppingBag, Wallet, User } from 'lucide-react';
+
+const mobileTabs = [
+  { href: '/dashboard', label: 'الرئيسية', icon: LayoutDashboard, exact: true },
+  { href: '/services', label: 'الخدمات', icon: Package, exact: false },
+  { href: '/dashboard/orders', label: 'طلباتي', icon: ShoppingBag, exact: false },
+  { href: '/dashboard/add-funds', label: 'الشحن', icon: Wallet, exact: false },
+  { href: '/dashboard/profile', label: 'حسابي', icon: User, exact: false },
+];
 
 export function BottomNavBar() {
   const pathname = usePathname();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 h-16 border-t bg-background/95 backdrop-blur-sm md:hidden">
-      <nav className="flex h-full items-center justify-around">
-        {dashboardNavItems.map((item) => {
-          // For bottom nav, we only care about top-level items.
-          // And we check if the current path starts with the item's href.
-          const isActive = item.href ? pathname.startsWith(item.href) : false;
-
+    <nav
+      aria-label="التنقل السفلي"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-black/[0.06] bg-white/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
+        {mobileTabs.map((tab) => {
+          const isActive = tab.exact
+            ? pathname === tab.href
+            : pathname.startsWith(tab.href);
           return (
-            <TooltipProvider key={item.label} delayDuration={0}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    href={item.href || '#'}
-                    className={cn(
-                      'flex flex-col items-center gap-1 p-2 text-muted-foreground transition-colors hover:text-primary',
-                      isActive && 'text-primary'
-                    )}
-                  >
-                    {item.icon && <item.icon className="h-6 w-6" />}
-                    <span className="text-xs font-medium">{item.label}</span>
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{item.label}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1 rounded-xl transition-colors',
+                isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <div
+                className={cn(
+                  'w-10 h-7 rounded-full flex items-center justify-center transition-colors',
+                  isActive && 'bg-primary/10'
+                )}
+              >
+                <tab.icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.4 : 1.9} />
+              </div>
+              <span className={cn('text-[10px] leading-none', isActive ? 'font-bold' : 'font-medium')}>
+                {tab.label}
+              </span>
+            </Link>
           );
         })}
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 }

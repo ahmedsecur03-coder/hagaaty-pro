@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'سياسة الخصوصية',
+  description: 'سياسة الخصوصية وحماية البيانات في منصة حاجاتي Hagaaty SMM.',
+  alternates: { canonical: '/privacy-policy' },
+};
+
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import PublicLayout from "../public-layout";
@@ -11,7 +19,7 @@ export default function PrivacyPolicyPage() {
                         <CardTitle className="font-headline text-3xl">سياسة الخصوصية</CardTitle>
                         <CardDescription>آخر تحديث: 25 يوليو 2024</CardDescription>
                     </CardHeader>
-                    <CardContent className="prose prose-invert prose-p:text-muted-foreground max-w-none">
+                    <CardContent className="prose prose-slate prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-a:text-primary max-w-none">
                         <h2>1. البيانات التي نجمعها</h2>
                         <p>
                             نقوم بجمع المعلومات التي تقدمها مباشرة عند إنشاء حساب، مثل اسمك وبريدك الإلكتروني. كما نقوم بجمع بيانات حول طلباتك ومعاملاتك على المنصة.
