@@ -24,7 +24,7 @@ export function DesktopHeader({ isAdmin, user, userData, isLoading }: { isAdmin:
 
 
   return (
-    <header className="sticky top-0 z-10 hidden h-14 items-center justify-end gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 md:flex">
+    <header className="sticky top-0 z-20 hidden h-16 items-center justify-end gap-4 px-6 apple-glass md:flex">
         <div className="flex items-center gap-2 font-body">
              {isAdmin && (
                 <Button variant="outline" size="sm" onClick={handleAdminNav}>

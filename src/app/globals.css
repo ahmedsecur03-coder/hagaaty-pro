@@ -4,35 +4,35 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 99%;
-    --card-foreground: 224 71.4% 4.1%;
+    --background: 240 11% 96.5%;
+    --foreground: 240 10% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover-foreground: 240 10% 11%;
     --primary: 262.1 83.3% 57.8%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 42%;
-    --accent: 220 14.3% 95.9%;
-    --accent-foreground: 220.9 39.3% 11%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 8% 95%;
+    --secondary-foreground: 240 10% 15%;
+    --muted: 240 7% 95.5%;
+    --muted-foreground: 240 5% 43%;
+    --accent: 262 60% 96%;
+    --accent-foreground: 262 80% 42%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 88%;
     --ring: 262.1 83.3% 57.8%;
 
-    --radius: 0.5rem;
+    --radius: 0.9rem;
 
-    --sidebar-background: 220 14.3% 97.9%;
-    --sidebar-foreground: 224 71.4% 4.1%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 10% 11%;
     --sidebar-primary: 262.1 83.3% 57.8%;
-    --sidebar-primary-foreground: 210 20% 98%;
-    --sidebar-accent: 220 13% 91%;
-    --sidebar-accent-foreground: 220.9 39.3% 11%;
-    --sidebar-border: 220 13% 91%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 8% 95.5%;
+    --sidebar-accent-foreground: 240 10% 11%;
+    --sidebar-border: 240 6% 91%;
     --sidebar-ring: 262.1 83.3% 57.8%;
 
     --chart-1: 262.1 83.3% 57.8%;
@@ -51,13 +51,29 @@
   }
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 @layer utilities {
+  .apple-card {
+    @apply bg-card rounded-2xl border border-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_6px_18px_rgba(0,0,0,0.03)] transition-all duration-200;
+  }
+  .apple-card-hover {
+    @apply apple-card hover:shadow-[0_4px_12px_rgba(0,0,0,0.06),0_12px_28px_rgba(124,58,237,0.08)] hover:border-primary/25;
+  }
+  .apple-glass {
+    @apply bg-white/80 backdrop-blur-xl border-b border-black/[0.06];
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
   @keyframes animated-gradient-text {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }

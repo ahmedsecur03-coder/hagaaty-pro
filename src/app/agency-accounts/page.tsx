@@ -1,142 +1,135 @@
-
-
 'use client';
 
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle, TrendingUp, XCircle, Briefcase } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle2, ShieldCheck, Zap, ExternalLink, RefreshCw } from 'lucide-react';
 import { PLATFORM_ICONS } from '@/lib/icon-data';
-import { useUser } from "@/firebase";
-import { useRouter } from "next/navigation";
-import PublicLayout from "../public-layout";
+import PublicLayout from '../public-layout';
 
-const agencyAccounts = [
-    {
-        platform: "Facebook",
-        title: "حساب إعلاني فيسبوك (وكالة)",
-        description: "حساب أعمال (Business Manager) قوي وموثوق لفيسبوك، مصمم خصيصًا للتعامل مع الميزانيات الكبيرة والحملات المعقدة.",
-        tags: ["موثوق", "وكالة", "Business Manager"],
-        price: 100,
-        discountedPrice: 90,
-    },
-    {
-        platform: "Google",
-        title: "حساب إعلاني جوجل (وكالة)",
-        description: "حساب جوجل آمن ومستقر من وكالة معتمدة، يقلل بشكل كبير من خطر الإغلاق المفاجئ والمشاكل التقنية.",
-        tags: ["آمن", "مستقر", "وكالة"],
-        price: 75,
-        discountedPrice: 67.5,
-    },
-    {
-        platform: "TikTok",
-        title: "حساب إعلاني تيك توك (وكالة)",
-        description: "حساب إعلاني رسمي من وكالة تيك توك، يتميز بالاستقرار العالي وحدود الإنفاق المرتفعة. مثالي للحملات الكبيرة.",
-        tags: ["إنفاق عالي", "موثوق", "وكالة"],
-        price: 50,
-        discountedPrice: 45,
-    }
+const agencyPlatforms = [
+  {
+    platform: 'Facebook',
+    title: 'حسابات Meta BM (أجنسي)',
+    description: 'حسابات Business Manager موثقة ومخصصة للتعامل مع الميزانيات الكبيرة بدون تقييد مفاجئ.',
+    tags: ['موثق', 'Meta BM', 'إنفاق مفتوح'],
+  },
+  {
+    platform: 'Google',
+    title: 'حسابات Google Premier MCC',
+    description: 'حسابات إعلانية من وكالة معتمدة لأعلى استقرار ومعدل قبول للإعلانات على بحث جوجل ويوتيوب.',
+    tags: ['Premier MCC', 'آمن', 'مستقر'],
+  },
+  {
+    platform: 'TikTok',
+    title: 'حسابات TikTok BC (أجنسي)',
+    description: 'حسابات رسمية من وكالة تيك توك تدعم الاستهداف العالمي وحدود الإنفاق العالية من اليوم الأول.',
+    tags: ['TikTok BC', 'استهداف عالمي', 'دعم سريع'],
+  },
 ];
 
 const features = [
-    {
-        Icon: XCircle,
-        title: "تجنب مشاكل الحساب العادي",
-        description: "وداعًا لمشاكل تقييد الحسابات ورفض الإعلانات المتكرر الذي يواجه الحسابات الشخصية.",
-        color: "destructive",
-    },
-    {
-        Icon: TrendingUp,
-        title: "حدود إنفاق عالية",
-        description: "لا تنتظر أسابيع لزيادة حد الإنفاق. ابدأ بميزانيات كبيرة من اليوم الأول.",
-        color: "primary",
-    },
-    {
-        Icon: CheckCircle,
-        title: "أمان واستقرار",
-        description: "حسابات موثوقة من شركاء رسميين، أقل عرضة للإغلاق المفاجئ بنسبة 99%.",
-        color: "primary",
-    },
+  {
+    Icon: ShieldCheck,
+    title: 'حماية رصيد 100%',
+    description: 'رصيدك الإعلاني محمي بالكامل، مع نقل سريع للرصيد واستبدال في نفس اليوم عند الحاجة.',
+  },
+  {
+    Icon: Zap,
+    title: 'عمولة شحن ثابتة 5%',
+    description: 'رسوم شحن شفافة وثابتة 5% فقط بدون أي رسوم مخفية، مع حسابات أجنسي غير محدودة.',
+  },
+  {
+    Icon: RefreshCw,
+    title: 'استبدال فوري في نفس اليوم',
+    description: 'لو واجهت أي مشكلة تقنية، فريق حاجاتي يوفّر لك حساب بديل في نفس اليوم لضمان استمرار حملاتك.',
+  },
 ];
 
-
 export default function AgencyAccountsPage() {
-    const { user } = useUser();
-    const router = useRouter();
-
-    const handlePurchase = () => {
-        if (user) {
-            router.push('/dashboard/add-funds');
-        } else {
-            router.push('/login');
-        }
-    };
-
-    return (
-        <PublicLayout>
-            <div className="space-y-8 pb-8">
-                <div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <Briefcase className="w-8 h-8 text-primary" />
-                        <h1 className="text-3xl font-bold tracking-tight font-headline">حسابات إعلانية وكالة</h1>
-                    </div>
-                    <p className="text-muted-foreground max-w-3xl">
-                        تصفح وشراء حسابات إعلانية موثوقة من وكالاتنا مباشرة. هذه الحسابات تمنحك استقرارًا وإنفاقًا أعلى لحملاتك الاحترافية.
-                    </p>
-                </div>
-                
-                <Card className="bg-card/50">
-                     <CardHeader>
-                        <CardTitle className="text-center font-headline text-2xl">لماذا تختار حساب وكالة؟</CardTitle>
-                        <CardDescription className="text-center max-w-2xl mx-auto">
-                            الحسابات الإعلانية العادية معرضة للإغلاق والتقييد المستمر، مما يدمر حملاتك. حسابات الوكالة هي الحل.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                       {features.map((feature) => (
-                           <div key={feature.title} className="flex items-start gap-4">
-                                <feature.Icon className={`w-12 h-12 mt-1 ${feature.color === 'primary' ? 'text-primary' : 'text-destructive'}`} />
-                                <div>
-                                    <h3 className="font-semibold">{feature.title}</h3>
-                                    <p className="text-sm text-muted-foreground">{feature.description}</p>
-                                </div>
-                           </div>
-                       ))}
-                    </CardContent>
-                </Card>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {agencyAccounts.map((account) => {
-                        const Icon = PLATFORM_ICONS[account.platform as keyof typeof PLATFORM_ICONS] || PLATFORM_ICONS.Default;
-                        return (
-                            <Card key={account.platform} className="flex flex-col">
-                                <CardHeader className="text-center items-center">
-                                    <div className="bg-muted rounded-full p-4 mb-4">
-                                        <Icon className="w-10 h-10 text-foreground" />
-                                    </div>
-                                    <CardTitle className="font-headline text-2xl">{account.title}</CardTitle>
-                                    <CardDescription className="text-xs px-4">{account.description}</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex-grow space-y-4">
-                                     <div className="flex justify-center gap-2">
-                                        {account.tags.map((tag) => (
-                                            <Badge key={tag} variant="secondary">{tag}</Badge>
-                                        ))}
-                                    </div>
-                                    <div className="text-center space-y-1">
-                                        <p className="text-2xl text-muted-foreground line-through">${account.price}</p>
-                                        <p className="text-5xl font-bold text-primary">${account.discountedPrice}</p>
-                                        <p className="text-sm text-muted-foreground">دفع لمرة واحدة</p>
-                                    </div>
-                                </CardContent>
-                                <CardFooter>
-                                    <Button onClick={handlePurchase} className="w-full text-lg py-6 bg-gradient-to-r from-primary to-primary/80 hover:brightness-110">اشتر الآن</Button>
-                                </CardFooter>
-                            </Card>
-                        );
-                    })}
-                </div>
+  return (
+    <PublicLayout>
+      <div className="mx-auto max-w-6xl space-y-10 pb-12 pt-4">
+        <div className="apple-card p-8 sm:p-10 text-center space-y-5 bg-gradient-to-b from-white to-violet-50/40">
+          <Badge variant="secondary" className="rounded-full px-4 py-1 text-xs font-semibold text-primary bg-primary/10">
+            بالشراكة المباشرة مع hagaaty.pro
+          </Badge>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            حسابات إعلانية أجنسي موثقة لجميع المنصات
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            افتح وشغّل حملاتك على حسابات وكالات معتمدة (Meta BM، Google Premier MCC، TikTok BC، Snapchat) بدون قيود الحسابات الشخصية.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-2">
+            <div>
+              <p className="text-3xl font-bold text-primary tabular-nums">$40<span className="text-sm font-medium text-muted-foreground">/سنة</span></p>
+              <p className="text-xs text-muted-foreground mt-0.5">حسابات أجنسي غير محدودة</p>
             </div>
-        </PublicLayout>
-    );
+            <div className="h-10 w-px bg-border hidden sm:block" />
+            <div>
+              <p className="text-3xl font-bold text-foreground tabular-nums">5%</p>
+              <p className="text-xs text-muted-foreground mt-0.5">عمولة شحن ثابتة</p>
+            </div>
+            <div className="h-10 w-px bg-border hidden sm:block" />
+            <div>
+              <p className="text-3xl font-bold text-emerald-600 tabular-nums">100%</p>
+              <p className="text-xs text-muted-foreground mt-0.5">حماية الرصيد واستبدال نفس اليوم</p>
+            </div>
+          </div>
+          <div className="pt-3">
+            <Button asChild size="lg" className="rounded-full px-8 h-12 text-base font-bold shadow-[0_6px_18px_rgba(124,58,237,0.28)]">
+              <a href="https://hagaaty.pro" target="_blank" rel="noopener">
+                اطلب حسابك الأجنسي عبر hagaaty.pro
+                <ExternalLink className="w-4 h-4 mr-2" />
+              </a>
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {features.map((feature) => (
+            <div key={feature.title} className="apple-card p-6 space-y-3">
+              <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <feature.Icon className="w-5 h-5" />
+              </div>
+              <h2 className="text-base font-bold text-foreground">{feature.title}</h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {agencyPlatforms.map((account) => {
+            const Icon = PLATFORM_ICONS[account.platform as keyof typeof PLATFORM_ICONS] || PLATFORM_ICONS.Default;
+            return (
+              <div key={account.platform} className="apple-card-hover p-6 flex flex-col justify-between gap-6">
+                <div className="space-y-4 text-center flex flex-col items-center">
+                  <div className="w-16 h-16 rounded-2xl bg-muted/70 flex items-center justify-center">
+                    <Icon className="w-8 h-8 text-foreground" />
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground">{account.title}</h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {account.description}
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {account.tags.map((tag) => (
+                      <Badge key={tag} variant="secondary" className="rounded-full text-[11px] font-medium">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <Button asChild className="w-full rounded-xl h-11 font-semibold">
+                  <a href="https://hagaaty.pro" target="_blank" rel="noopener">
+                    <CheckCircle2 className="w-4 h-4 ml-2" />
+                    تفعيل عبر hagaaty.pro
+                  </a>
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </PublicLayout>
+  );
 }

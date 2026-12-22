@@ -268,7 +268,7 @@ const QuickOrderFormDisplay = ({
   handlePlatformSelect,
   handleCategoryChange,
   handleServiceChange,
-  handleSubmit
+  handleSubmit,
 }: {
   platforms: string[];
   categories: string[];
@@ -289,160 +289,273 @@ const QuickOrderFormDisplay = ({
   handleServiceChange: (serviceId: string) => void;
   handleSubmit: (e: React.FormEvent) => void;
 }) => {
-  const platformColors: { [key: string]: string } = {
-    Instagram: 'hover:text-[#E1306C] hover:border-[#E1306C]',
-    TikTok: 'hover:text-foreground hover:border-foreground',
-    Facebook: 'hover:text-[#1877F2] hover:border-[#1877F2]',
-    YouTube: 'hover:text-[#FF0000] hover:border-[#FF0000]',
-    Telegram: 'hover:text-[#2AABEE] hover:border-[#2AABEE]',
-    'X (Twitter)': 'hover:text-foreground hover:border-foreground',
-    Default: 'hover:text-primary hover:border-primary',
-  };
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-headline">تقديم طلب جديد</CardTitle>
-        <CardDescription>اختر المنصة، ثم الفئة، ثم الخدمة لبدء طلبك.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="grid gap-6">
-            <div className="flex flex-wrap gap-2 justify-center mb-4">
-                 <Button variant="outline" asChild size="sm">
-                    <Link href="/dashboard/campaigns"><Megaphone className="w-4 h-4 ml-2"/>الحملات الإعلانية</Link>
-                 </Button>
-                 <Button variant="outline" asChild size="sm">
-                    <Link href="/agency-accounts"><Briefcase className="w-4 h-4 ml-2"/>خدمات الوكالة</Link>
-                </Button>
-                 <Button variant="outline" asChild size="sm">
-                    <Link href="/dashboard/support"><AppWindow className="w-4 h-4 ml-2"/>تصميم المواقع</Link>
-                 </Button>
+    <div className="apple-card p-5 sm:p-7">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-black/[0.06]">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-foreground">تقديم طلب جديد</h2>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            اختر المنصة، الفئة، ثم الخدمة لإتمام طلبك فوراً.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" asChild size="sm" className="rounded-full h-9 text-xs font-medium">
+            <Link href="/dashboard/campaigns">
+              <Megaphone className="w-3.5 h-3.5 ml-1.5" />
+              الحملات الإعلانية
+            </Link>
+          </Button>
+          <Button variant="secondary" asChild size="sm" className="rounded-full h-9 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15">
+            <a href="https://hagaaty.pro" target="_blank" rel="noopener">
+              <Briefcase className="w-3.5 h-3.5 ml-1.5" />
+              حسابات أجنسي
+            </a>
+          </Button>
+          <Button variant="secondary" asChild size="sm" className="rounded-full h-9 text-xs font-medium">
+            <Link href="/dashboard/support">
+              <AppWindow className="w-3.5 h-3.5 ml-1.5" />
+              تصميم المواقع
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-7">
+        {/* Step 1: Platform */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+              1
+            </span>
+            <Label className="text-sm font-semibold text-foreground">اختر المنصة</Label>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 max-h-56 overflow-y-auto pl-1">
+            {platforms.map((platform) => {
+              const Icon = PLATFORM_ICONS[platform] || PLATFORM_ICONS.Default;
+              const isSelected = selectedPlatform === platform;
+              return (
+                <button
+                  key={platform}
+                  type="button"
+                  onClick={() => handlePlatformSelect(platform)}
+                  className={cn(
+                    'flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3.5 text-center transition-all duration-150',
+                    isSelected
+                      ? 'bg-primary text-white border-primary shadow-[0_6px_16px_rgba(124,58,237,0.28)] scale-[1.02]'
+                      : 'bg-muted/40 text-foreground border-black/[0.06] hover:bg-white hover:border-primary/40 hover:shadow-sm'
+                  )}
+                >
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span className="text-xs font-semibold leading-tight line-clamp-1">{platform}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Step 2: Category */}
+        {selectedPlatform && (
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+                2
+              </span>
+              <Label className="text-sm font-semibold text-foreground">اختر الفئة</Label>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {categories.map((cat) => {
+                const Icon = CATEGORY_ICONS[cat] || CATEGORY_ICONS.Default;
+                const isSelected = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleCategoryChange(cat)}
+                    className={cn(
+                      'flex items-center gap-3 rounded-2xl border p-3.5 text-right transition-all duration-150',
+                      isSelected
+                        ? 'bg-primary/10 border-primary text-primary ring-1 ring-primary/30'
+                        : 'bg-white border-black/[0.07] text-foreground hover:border-primary/35 hover:bg-muted/30'
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        'w-9 h-9 rounded-xl flex items-center justify-center shrink-0',
+                        isSelected ? 'bg-primary text-white' : 'bg-muted text-primary'
+                      )}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-semibold leading-snug line-clamp-2">
+                      {cat}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Services */}
+        {selectedCategory && (
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+                  3
+                </span>
+                <Label className="text-sm font-semibold text-foreground">اختر الخدمة</Label>
+              </div>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {services.length} خدمة متاحة
+              </span>
             </div>
 
-            <ScrollArea className="w-full">
-                <div className="flex space-x-4 pb-4">
-                    {platforms.map(platform => {
-                        const Icon = PLATFORM_ICONS[platform] || PLATFORM_ICONS.Default;
-                        const hoverColor = platformColors[platform] || platformColors.Default;
-                        return (
-                            <Button 
-                                key={platform} 
-                                type="button"
-                                variant={selectedPlatform === platform ? "default" : "outline"}
-                                onClick={() => handlePlatformSelect(platform)}
-                                className={cn(
-                                    "flex flex-col h-auto p-6 gap-3 flex-shrink-0 transition-all duration-300",
-                                    hoverColor,
-                                    selectedPlatform === platform && 'border-primary'
-                                )}
-                            >
-                                <Icon className="w-8 h-8"/>
-                                <span className="text-xs font-semibold">{platform}</span>
-                            </Button>
-                        );
-                    })}
-                </div>
-            </ScrollArea>
-          
-            {selectedPlatform && (
-                <div>
-                     <Label className="mb-4 block">الفئة</Label>
-                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {categories.map(cat => {
-                            const Icon = CATEGORY_ICONS[cat] || CATEGORY_ICONS.Default;
-                            return (
-                                <Card 
-                                    key={cat}
-                                    onClick={() => handleCategoryChange(cat)}
-                                    className={cn("cursor-pointer hover:border-primary transition-colors", selectedCategory === cat && "border-primary ring-2 ring-primary")}
-                                >
-                                    <CardContent className="flex flex-col items-center justify-center p-4 gap-2 text-center">
-                                        <Icon className="w-7 h-7 text-primary"/>
-                                        <span className="text-sm font-medium">{cat}</span>
-                                    </CardContent>
-                                </Card>
-                            )
-                        })}
-                     </div>
-                </div>
-            )}
-            
-            {selectedCategory && (
-                <div>
-                     <Label className="mb-4 block">الخدمة</Label>
-                      <Card className="overflow-hidden">
-                        <Table>
-                           <TableHeader>
-                                <TableRow>
-                                    <TableHead>الخدمة</TableHead>
-                                    <TableHead className="text-center">السعر/1k</TableHead>
-                                    <TableHead className="text-right"></TableHead>
-                                </TableRow>
-                           </TableHeader>
-                            <TableBody>
-                                {services.map(s => (
-                                    <TableRow key={s.id} className={cn(selectedServiceId === s.id && "bg-muted")}>
-                                        <TableCell>
-                                            <p className="font-medium">{s.id}</p>
-                                            <p className="text-xs text-muted-foreground line-clamp-1">{s.description}</p>
-                                        </TableCell>
-                                        <TableCell className="text-center font-mono">${s.price.toFixed(4)}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Button size="sm" variant={selectedServiceId === s.id ? "default" : "outline"} onClick={() => handleServiceChange(s.id)}>
-                                                {selectedServiceId === s.id ? <Check/> : 'اختر'}
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </Card>
-                </div>
-            )}
-
-            {selectedService && (
-                <div className="space-y-6 pt-6 border-t">
-                    <Card className="bg-muted/50">
-                        <CardHeader>
-                            <CardTitle className="text-lg flex items-center justify-between">
-                                <span>وصف الخدمة: {selectedService.id}</span>
-                                <Button variant="link" asChild className="p-0 h-auto text-xs"><Link href={`/services/${selectedService.id}`}>عرض كل التفاصيل <ArrowRight className="w-3 h-3 mr-1"/></Link></Button>
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-sm">
-                             <ScrollArea className="h-24">
-                                <p className="text-muted-foreground text-xs pr-4">{selectedService.description}</p>
-                            </ScrollArea>
-                        </CardContent>
-                    </Card>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="link">الرابط</Label>
-                        <Input id="link" placeholder="https://..." value={link} onChange={(e) => setLink(e.target.value)} required />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="quantity">الكمية (الحد الأدنى: {selectedService.min} - الحد الأقصى: {selectedService.max})</Label>
-                        <Input id="quantity" type="number" placeholder="1000" value={quantity} onChange={(e) => setQuantity(e.target.value)} required min={selectedService.min} max={selectedService.max}/>
-                    </div>
-
-                    <div className="text-sm font-medium text-center p-3 bg-muted rounded-md space-y-1">
-                        <div className="flex justify-between text-lg text-primary">
-                            <span className="font-bold">السعر:</span>
-                            <span className="font-bold">${cost.toFixed(4)}</span>
+            <div className="rounded-2xl border border-black/[0.07] overflow-hidden bg-white">
+              <div className="max-h-[380px] overflow-y-auto divide-y divide-black/[0.05]">
+                {services.map((s) => {
+                  const isSelected = selectedServiceId === s.id;
+                  return (
+                    <div
+                      key={s.id}
+                      onClick={() => handleServiceChange(s.id)}
+                      className={cn(
+                        'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 cursor-pointer transition-colors',
+                        isSelected ? 'bg-primary/[0.06]' : 'hover:bg-muted/40'
+                      )}
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-muted text-muted-foreground shrink-0">
+                            #{s.id}
+                          </span>
+                          <p className="text-xs sm:text-sm font-medium text-foreground line-clamp-1">
+                            {s.description}
+                          </p>
                         </div>
-                        {discountPercentage > 0 && <p className="text-xs text-muted-foreground">(خصم {discountPercentage*100}%)</p>}
-                    </div>
+                        <p className="text-[11px] text-muted-foreground tabular-nums">
+                          الحد الأدنى: {s.min} · الحد الأقصى: {s.max}
+                        </p>
+                      </div>
 
-                    <Button type="submit" className="w-full text-lg py-6" disabled={isSubmitting}>
-                        {isSubmitting ? <Loader2 className="animate-spin" /> : 'شراء الخدمة'}
-                    </Button>
-                </div>
-            )}
-        </form>
-      </CardContent>
-    </Card>
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                        <div className="text-left sm:text-center">
+                          <p className="text-sm font-bold text-primary tabular-nums">
+                            ${s.price.toFixed(4)}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">لكل 1000</p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={isSelected ? 'default' : 'outline'}
+                          className={cn('rounded-full h-8 px-4 text-xs font-semibold', isSelected && 'shadow-sm')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleServiceChange(s.id);
+                          }}
+                        >
+                          {isSelected ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 ml-1" />
+                              تم الاختيار
+                            </>
+                          ) : (
+                            'اختر'
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Details & Submit */}
+        {selectedService && (
+          <div className="space-y-5 pt-6 border-t border-black/[0.06]">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+                4
+              </span>
+              <Label className="text-sm font-semibold text-foreground">أكمل تفاصيل الطلب</Label>
+            </div>
+
+            <div className="rounded-2xl bg-muted/50 border border-black/[0.05] p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-foreground">
+                  الخدمة #{selectedService.id}
+                </span>
+                <Button variant="link" asChild className="p-0 h-auto text-xs font-semibold">
+                  <Link href={`/services/${selectedService.id}`}>
+                    التفاصيل الكاملة
+                    <ArrowRight className="w-3 h-3 mr-1" />
+                  </Link>
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed max-h-20 overflow-y-auto">
+                {selectedService.description}
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="link" className="text-xs font-semibold">الرابط المطلوب</Label>
+                <Input
+                  id="link"
+                  dir="ltr"
+                  placeholder="https://..."
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  required
+                  className="h-11 rounded-xl bg-muted/30 border-black/[0.09] focus-visible:bg-white"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="quantity" className="text-xs font-semibold">
+                  الكمية ({selectedService.min} – {selectedService.max})
+                </Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  placeholder="1000"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  required
+                  min={selectedService.min}
+                  max={selectedService.max}
+                  className="h-11 rounded-xl bg-muted/30 border-black/[0.09] focus-visible:bg-white tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-primary/[0.06] border border-primary/15 p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-foreground">إجمالي التكلفة</p>
+                {discountPercentage > 0 && (
+                  <p className="text-xs text-primary font-medium mt-0.5">
+                    شامل خصم رتبتك ({Math.round(discountPercentage * 100)}%)
+                  </p>
+                )}
+              </div>
+              <p className="text-2xl font-bold text-primary tabular-nums">${cost.toFixed(4)}</p>
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full h-12 rounded-xl text-base font-bold shadow-[0_6px_18px_rgba(124,58,237,0.28)]"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? <Loader2 className="animate-spin" /> : 'تأكيد وشراء الخدمة'}
+            </Button>
+          </div>
+        )}
+      </form>
+    </div>
   );
-}
+};
 
 // The main export is now a simple wrapper.
 export function QuickOrderForm({ user, onOrderSuccess, prefilledServiceId }: { user: any, onOrderSuccess: () => void, prefilledServiceId?: string }) {
