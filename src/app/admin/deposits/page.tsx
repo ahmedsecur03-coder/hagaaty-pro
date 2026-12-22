@@ -1,0 +1,227 @@
+
+'use client';
+
+import { useState, useMemo } from 'react';
+import { useFirestore, useCollection } from '@/firebase';
+import {
+  collectionGroup,
+  query,
+  where,
+  doc,
+  runTransaction,
+  orderBy,
+  Query,
+  updateDoc
+} from 'firebase/firestore';
+import type { Deposit } from '@/lib/types';
+
+import {
+  Card,
+  CardContent,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Check, X, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { logSystemEvent, notifyUser } from '@/lib/server-actions';
+
+type Status = 'معلق' | 'مقبول' | 'مرفوض';
+
+
+function DepositTable({ status }: { status: Status }) {
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
+
+  const depositsQuery = useMemo(() => {
+    if (!firestore) return null;
+    return query(collectionGroup(firestore, 'deposits'), where('status', '==', status), orderBy('depositDate', 'desc'));
+  }, [firestore, status]);
+  const { data: deposits, isLoading, forceCollectionUpdate } = useCollection<Deposit>(depositsQuery);
+
+
+  const handleDepositAction = async (deposit: Deposit, newStatus: 'مقبول' | 'مرفوض') => {
+    if (!firestore || loadingAction) return; // Prevent double-clicks
+    setLoadingAction(deposit.id);
+
+    const depositDocRef = doc(firestore, `users/${deposit.userId}/deposits`, deposit.id);
+
+    try {
+        if (newStatus === 'مقبول') {
+            await runTransaction(firestore, async (transaction) => {
+                const userDocRef = doc(firestore, 'users', deposit.userId);
+                const userDoc = await transaction.get(userDocRef);
+                if (!userDoc.exists()) {
+                    throw new Error('المستخدم غير موجود.');
+                }
+                const currentBalance = userDoc.data().balance ?? 0;
+                const newBalance = currentBalance + deposit.amount;
+                transaction.update(userDocRef, { balance: newBalance });
+                transaction.update(depositDocRef, { status: newStatus });
+            });
+        } else { // 'مرفوض'
+            await updateDoc(depositDocRef, { status: newStatus });
+        }
+
+      toast({
+        title: 'نجاح',
+        description: `تم ${newStatus === 'مقبول' ? 'قبول' : 'رفض'} طلب الإيداع بنجاح.`,
+      });
+      
+      forceCollectionUpdate();
+      
+       await logSystemEvent(firestore, {
+            event: newStatus === 'مقبول' ? 'deposit_approved' : 'deposit_rejected',
+            level: 'info',
+            message: `تم ${newStatus === 'مقبول' ? 'قبول' : 'رفض'} طلب إيداع بقيمة $${deposit.amount.toFixed(2)} عبر ${deposit.paymentMethod}.`,
+            metadata: {
+                userId: deposit.userId,
+                depositId: deposit.id,
+                amount: deposit.amount,
+                method: deposit.paymentMethod,
+            }
+       });
+
+       await notifyUser(firestore, deposit.userId, {
+            level: newStatus === 'مقبول' ? 'info' : 'warning',
+            message: `تم ${newStatus === 'مقبول' ? 'قبول' : 'رفض'} طلب الإيداع الخاص بك بقيمة ${deposit.amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}.`,
+            metadata: { depositId: deposit.id }
+       });
+
+    } catch (error: any) {
+        toast({ variant: 'destructive', title: 'خطأ في المعاملة', description: error.message });
+        const permissionError = new FirestorePermissionError({
+            path: `users/${deposit.userId}`,
+            operation: 'update',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+  
+  if (isLoading) {
+    return (
+       <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>معرف المستخدم</TableHead>
+              <TableHead>المبلغ</TableHead>
+              <TableHead>طريقة الدفع</TableHead>
+              <TableHead>التفاصيل</TableHead>
+              <TableHead>التاريخ</TableHead>
+              {status === 'معلق' && <TableHead className="text-right">إجراءات</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({length: 5}).map((_, i) => (
+                <TableRow key={i}>
+                  {Array.from({length: status === 'معلق' ? 6 : 5}).map((_, j) => (
+                      <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>
+                  ))}
+                </TableRow>
+            ))}
+          </TableBody>
+       </Table>
+    );
+  }
+
+  if (!deposits || deposits.length === 0) {
+    return (
+      <div className="h-24 text-center flex items-center justify-center text-muted-foreground">
+        لا توجد طلبات إيداع في هذا القسم.
+      </div>
+    );
+  }
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>معرف المستخدم</TableHead>
+          <TableHead>المبلغ</TableHead>
+          <TableHead>طريقة الدفع</TableHead>
+          <TableHead>التفاصيل</TableHead>
+          <TableHead>التاريخ</TableHead>
+          {status === 'معلق' && <TableHead className="text-right">إجراءات</TableHead>}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {deposits.map((deposit) => (
+          <TableRow key={deposit.id}>
+            <TableCell>
+              <div className="font-medium font-mono text-xs">{deposit.userId}</div>
+            </TableCell>
+            <TableCell>${deposit.amount.toFixed(2)}</TableCell>
+            <TableCell>{deposit.paymentMethod}</TableCell>
+            <TableCell className="font-mono text-xs">
+              {deposit.details?.phoneNumber || deposit.details?.transactionId || 'N/A'}
+            </TableCell>
+            <TableCell>
+              {new Date(deposit.depositDate).toLocaleString('ar-EG')}
+            </TableCell>
+            {status === 'معلق' && (
+              <TableCell className="text-right">
+                {loadingAction === deposit.id ? <Loader2 className="animate-spin mx-auto" /> : (
+                  <div className="flex justify-end gap-2">
+                      <Button variant="outline" size="icon" onClick={() => handleDepositAction(deposit, 'مقبول')} className="text-green-500 hover:border-green-500 hover:text-green-600">
+                          <Check className="h-4 w-4"/>
+                      </Button>
+                      <Button variant="outline" size="icon" onClick={() => handleDepositAction(deposit, 'مرفوض')} className="text-red-500 hover:border-red-500 hover:text-red-600">
+                          <X className="h-4 w-4"/>
+                      </Button>
+                  </div>
+                )}
+              </TableCell>
+            )}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+
+export default function AdminDepositsPage() {
+  return (
+    <div className="space-y-6 pb-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">إدارة الإيداعات</h1>
+        <p className="text-muted-foreground">
+          مراجعة طلبات الإيداع والموافقة عليها أو رفضها.
+        </p>
+      </div>
+
+      <Tabs defaultValue="معلق" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="معلق">طلبات معلقة</TabsTrigger>
+            <TabsTrigger value="مقبول">طلبات مقبولة</TabsTrigger>
+            <TabsTrigger value="مرفوض">طلبات مرفوضة</TabsTrigger>
+        </TabsList>
+        <Card className="mt-4">
+          <CardContent className="p-0">
+            <TabsContent value="معلق" className="m-0">
+              <DepositTable status="معلق" />
+            </TabsContent>
+            <TabsContent value="مقبول" className="m-0">
+              <DepositTable status="مقبول" />
+            </TabsContent>
+            <TabsContent value="مرفوض" className="m-0">
+              <DepositTable status="مرفوض" />
+            </TabsContent>
+          </CardContent>
+        </Card>
+      </Tabs>
+    </div>
+  );
+}
